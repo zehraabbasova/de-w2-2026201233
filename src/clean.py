@@ -43,3 +43,22 @@ add_log("status_registr", len(orders), len(orders), changed, "Completed və comp
 
 print(customers["city"].value_counts())
 print(orders["status"].value_counts())
+
+def drop(step, mask, reason):
+    global orders
+    n = len(orders)
+    orders = orders[~mask]
+    add_log(step, n, len(orders), n - len(orders), reason)
+
+print(orders["amount"].quantile([0.5, 0.99, 0.999]))
+print("max:", orders["amount"].max())
+
+# 4. Tamlıq, düzgünlük, dəqiqlik
+drop("boş_məbləğ", orders["amount"].isna(), "məbləğ yoxdur (N/A)")
+drop("mənfi_məbləğ", orders["amount"] < 0, "satış məbləği mənfi ola bilməz")
+drop("outlier_məbləğ", orders["amount"] > 1000, "adi məbləğlərdən qat-qat böyükdür")
+
+# 5. Vaxtında olma
+orders = orders.assign(order_date=pd.to_datetime(orders["order_date"], format="%d.%m.%Y"))
+drop("gələcək_tarix", orders["order_date"] > "2026-12-31", "tarix 2026-cı ildən sonradır")
+print("14.12.2026-dan sonrakı tarixlər:", int((orders["order_date"] > "2026-12-14").sum()))
