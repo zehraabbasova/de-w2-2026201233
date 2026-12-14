@@ -1,3 +1,5 @@
 addım,əvvəl_sətir,sonra_sətir,təsir_edən_sətir,səbəb
 orders_dublikat,61582,61233,349,eyni sifariş iki dəfə yazılıb
 customers_dublikat,2257,2233,24,eyni müştəri iki dəfə yazılıb
+şəhər_adları,2233,2233,1375,eyni şəhər müxtəlif cür yazılıb
+status_registr,61233,61233,15256,Completed və completed eyni statusdur

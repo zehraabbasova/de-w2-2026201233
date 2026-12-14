@@ -23,3 +23,23 @@ add_log("orders_dublikat", n, len(orders), n - len(orders), "eyni sifariş iki d
 n = len(customers)
 customers = customers.drop_duplicates()
 add_log("customers_dublikat", n, len(customers), n - len(customers), "eyni müştəri iki dəfə yazılıb")
+
+# 2. Ardıcıllıq: şəhər adları
+city_map = {"bakı": "Bakı", "baku": "Bakı", "baki": "Bakı",
+            "gəncə": "Gəncə", "gence": "Gəncə", "ganja": "Gəncə",
+            "sumqayıt": "Sumqayıt", "sumgait": "Sumqayıt",
+            "lənkəran": "Lənkəran", "lankaran": "Lənkəran"}
+new_city = customers["city"].str.strip().str.lower().map(city_map)
+assert new_city.notna().all(), "tanınmayan şəhər var"
+changed = int((new_city != customers["city"]).sum())
+customers = customers.assign(city=new_city)
+add_log("şəhər_adları", len(customers), len(customers), changed, "eyni şəhər müxtəlif cür yazılıb")
+
+# 3. Ardıcıllıq: status
+new_status = orders["status"].str.lower()
+changed = int((new_status != orders["status"]).sum())
+orders = orders.assign(status=new_status)
+add_log("status_registr", len(orders), len(orders), changed, "Completed və completed eyni statusdur")
+
+print(customers["city"].value_counts())
+print(orders["status"].value_counts())
