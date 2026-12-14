@@ -78,3 +78,23 @@ total = merged.loc[done, "amount"].sum()
 unknown = merged.loc[done & missing, "amount"].sum()
 print(merged["_merge"].value_counts())
 print(f"tamamlanmış gəlir: {total:.2f}, naməlum müştəri: {unknown:.2f} ({unknown / total * 100:.2f}%)")
+
+# 7. Analitik cədvəllər
+comp = merged[merged["status"] == "completed"]
+comp = comp.assign(month=comp["order_date"].dt.month)
+pivot = comp.pivot_table(index="city", columns="month", values="amount",
+                         aggfunc="sum", fill_value=0).round(2)
+pivot.to_csv("pivot_city_month.csv", encoding="utf-8")
+print(pivot.T.to_string())
+
+s = merged.sort_values(["customer_id", "order_date", "order_id"])
+s = s.assign(nr=s.groupby("customer_id").cumcount())
+first = s[s["nr"] == 0].set_index("customer_id")["order_date"]
+second = s[s["nr"] == 1].set_index("customer_id")["order_date"]
+gap = (second - first).dropna().dt.days
+print("1-ci və 2-ci sifariş arası median (gün):", gap.median())
+
+by_month = comp.groupby("month")["amount"].sum()
+by_city = comp[comp["city"] != "Naməlum"].groupby("city")["amount"].sum()
+print(f"ən gəlirli ay: {by_month.idxmax()} ({by_month.max():.2f})")
+print(f"ən gəlirli şəhər: {by_city.idxmax()} ({by_city.max():.2f})")
