@@ -1,0 +1,30 @@
+AGGREGATE[maintain_order: false]
+  [col("amount").sum()] BY [col("city"), col("order_date").dt.month().alias("month")]
+  FROM
+  simple π 3/3 ["city", "order_date", "amount"]
+     WITH_COLUMNS:
+     [col("city").fill_null(["Naməlum"])] 
+      simple π 3/3 ["order_date", "amount", "city"]
+        LEFT JOIN:
+        LEFT PLAN ON: [col("customer_id")]
+          simple π 3/3 ["order_date", "amount", ... 1 other column]
+            FILTER (col("order_date") <= 2026-12-31) & (col("status") == "completed")
+            FROM
+              simple π 4/4 ["order_date", "amount", ... 2 other columns]
+                 WITH_COLUMNS:
+                 [col("status").str.to_lowercase(), col("order_date").str.strptime(["raise"])] 
+                  simple π 4/4 ["customer_id", "order_date", ... 2 other columns]
+                    UNIQUE[maintain_order: false, keep_strategy: Any] BY None
+                      Csv SCAN [data/orders_2026201233.csv]
+                      PROJECT */5 COLUMNS
+                      SELECTION: col("amount").is_between([0.0, 1000.0])
+                      ESTIMATED ROWS: 80801
+        RIGHT PLAN ON: [col("customer_id")]
+          simple π 2/2 ["city", "customer_id"]
+             WITH_COLUMNS:
+             [col("city").str.strip_chars([null]).str.to_lowercase().replace_strict([["bakı", "baku", … "lankaran"], ["Bakı", "Bakı", … "Lənkəran"]])] 
+              simple π 2/2 ["customer_id", "city"]
+                UNIQUE[maintain_order: false, keep_strategy: Any] BY None
+                  NDJson SCAN [data/customers_2026201233.jsonl]
+                  PROJECT */4 COLUMNS
+        END LEFT JOIN
