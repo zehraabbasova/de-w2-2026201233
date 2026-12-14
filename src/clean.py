@@ -62,3 +62,19 @@ drop("outlier_məbləğ", orders["amount"] > 1000, "adi məbləğlərdən qat-qa
 orders = orders.assign(order_date=pd.to_datetime(orders["order_date"], format="%d.%m.%Y"))
 drop("gələcək_tarix", orders["order_date"] > "2026-12-31", "tarix 2026-cı ildən sonradır")
 print("14.12.2026-dan sonrakı tarixlər:", int((orders["order_date"] > "2026-12-14").sum()))
+
+# 6. Birləşdirmə
+assert customers["customer_id"].is_unique, "müştəri cədvəlində təkrar id var"
+n = len(orders)
+merged = orders.merge(customers, on="customer_id", how="left",
+                      validate="many_to_one", indicator=True)
+missing = merged["_merge"] == "left_only"
+merged["city"] = merged["city"].fillna("Naməlum")
+add_log("müştərisi_tapılmayan", n, len(merged), int(missing.sum()),
+        "silinmədi, şəhər Naməlum yazıldı")
+
+done = merged["status"] == "completed"
+total = merged.loc[done, "amount"].sum()
+unknown = merged.loc[done & missing, "amount"].sum()
+print(merged["_merge"].value_counts())
+print(f"tamamlanmış gəlir: {total:.2f}, naməlum müştəri: {unknown:.2f} ({unknown / total * 100:.2f}%)")

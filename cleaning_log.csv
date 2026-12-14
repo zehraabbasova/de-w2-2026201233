@@ -7,3 +7,4 @@ boş_məbləğ,61233,61060,173,məbləğ yoxdur (N/A)
 mənfi_məbləğ,61060,60734,326,satış məbləği mənfi ola bilməz
 outlier_məbləğ,60734,60624,110,adi məbləğlərdən qat-qat böyükdür
 gələcək_tarix,60624,60481,143,tarix 2026-cı ildən sonradır
+müştərisi_tapılmayan,60481,60481,788,"silinmədi, şəhər Naməlum yazıldı"
